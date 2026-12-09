@@ -1,0 +1,166 @@
+name: triage
+
+# Shared settings for the three shop services (one image, three entry points).
+x-shop: &shop
+  build: ./services/shop
+  image: triage-shop:local
+  networks: [shop]
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    toxiproxy: { condition: service_started }
+  # No restart policy on purpose: a crashed service stays down until Triage fixes it.
+  environment: &shop-env
+    DATABASE_URL: postgresql://shop:shop@toxiproxy:15432/shop
+    REDIS_URL: redis://redis:6379/0
+    ORDERS_URL: http://orders:8000
+    PAYMENTS_URL: http://payments:8000
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4317
+    OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+    OTEL_TRACES_EXPORTER: otlp
+    OTEL_METRICS_EXPORTER: otlp
+    OTEL_LOGS_EXPORTER: otlp
+    OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: "true"
+
+services:
+  # ---------------------------------------------------------------- the app
+  frontend-api:
+    <<: *shop
+    environment:
+      <<: *shop-env
+      SERVICE_NAME: frontend-api
+      OTEL_SERVICE_NAME: frontend-api
+      APP_MODULE: frontend_api
+
+  orders:
+    <<: *shop
+    environment:
+      <<: *shop-env
+      SERVICE_NAME: orders
+      OTEL_SERVICE_NAME: orders
+      APP_MODULE: orders
+
+  payments:
+    <<: *shop
+    environment:
+      <<: *shop-env
+      SERVICE_NAME: payments
+      OTEL_SERVICE_NAME: payments
+      APP_MODULE: payments
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [shop]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    networks: [shop]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Sits in front of Postgres so faults (latency) can be injected on the network path.
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.9.0
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes: [./toxiproxy/toxiproxy.json:/config/toxiproxy.json:ro]
+    networks: [shop]
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Steady shopper traffic: 5 product views and 5 checkouts per second.
+  loadgen:
+    image: grafana/k6:0.54.0
+    command: ["run", "--quiet", "--no-summary", "/scripts/shop.js"]
+    volumes: [./loadgen:/scripts:ro]
+    environment:
+      BASE_URL: http://frontend-api:8000
+    networks: [shop]
+    restart: unless-stopped
+    depends_on:
+      frontend-api: { condition: service_healthy }
+
+  # ------------------------------------------------------- observability
+  # Grafana + Prometheus + Tempo + Loki in one container, fed by OpenTelemetry.
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.8.1
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [shop]
+    restart: unless-stopped
+
+  # ------------------------------------------------------------- the agent
+  agent:
+    build: ./agent
+    image: triage-agent:local
+    environment:
+      COMPOSE_PROJECT: triage
+      DOCKER_URL: http://docker-proxy:2375
+      TOXIPROXY_URL: http://toxiproxy:8474
+      AUTO_REMEDIATE: ${AUTO_REMEDIATE:-false}
+      # Earned autonomy: off | earned | always (see agent/triage/trust.py)
+      AUTONOMY: ${AUTONOMY:-earned}
+      TRUST_THRESHOLD: ${TRUST_THRESHOLD:-0.8}
+      TRUST_MIN_STREAK: ${TRUST_MIN_STREAK:-5}
+      VERIFY_SECONDS: ${VERIFY_SECONDS:-45}
+      DRILL_INTERVAL_SECONDS: ${DRILL_INTERVAL_SECONDS:-0}
+      MAX_ACTIONS_PER_TARGET: ${MAX_ACTIONS_PER_TARGET:-3}
+      ACTION_WINDOW_SECONDS: ${ACTION_WINDOW_SECONDS:-600}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes: [agentdata:/data]
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [shop, control, ui]
+    restart: unless-stopped
+    depends_on:
+      docker-proxy: { condition: service_started }
+      frontend-api: { condition: service_started }
+      orders: { condition: service_started }
+      payments: { condition: service_started }
+
+  # The agent never sees the raw Docker socket. This proxy (with our own strict
+  # rules in docker-proxy/) only allows listing and inspecting containers plus
+  # start/stop/restart; create, exec, images, volumes and networks get 403.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    environment:
+      DISABLE_IPV6: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./docker-proxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+    networks: [control]
+    restart: unless-stopped
+
+  console:
+    build: ./console
+    image: triage-console:local
+    ports: ["127.0.0.1:8088:8080"]
+    networks: [ui]
+    restart: unless-stopped
+    depends_on:
+      agent: { condition: service_healthy }
+
+networks:
+  shop: {}
+  control:
+    internal: true
+  ui: {}
+
+volumes:
+  pgdata: {}
+  agentdata: {}
