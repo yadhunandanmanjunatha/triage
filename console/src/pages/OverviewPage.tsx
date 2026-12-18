@@ -90,7 +90,7 @@ export function OverviewPage({
         transition={{ duration: 0.28, ease: EASE }}
       >
         <div className={`ribbon-cell accent-${overall === "ok" ? "ok" : overall === "critical" ? "bad" : overall === "degraded" ? "warn" : "neutral"}`}>
-          <span className="ribbon-label">AVAILABILITY</span>
+          <span className="ribbon-label">Availability</span>
           <strong className="ribbon-val mono">
             {metrics?.healthRatio !== null && metrics !== null ? pct(metrics.healthRatio) : status.loading ? <Skeleton h={20} w={56} /> : "–"}
           </strong>
@@ -100,7 +100,7 @@ export function OverviewPage({
         </div>
 
         <div className={`ribbon-cell accent-${openId !== null ? "bad" : "ok"}`}>
-          <span className="ribbon-label">ACTIVE INCIDENTS</span>
+          <span className="ribbon-label">Active incidents</span>
           <strong className="ribbon-val mono">{s ? (openId !== null ? 1 : 0) : "–"}</strong>
           <span className="ribbon-sub mono">
             {openId !== null ? (
@@ -114,7 +114,7 @@ export function OverviewPage({
         </div>
 
         <div className="ribbon-cell">
-          <span className="ribbon-label">THROUGHPUT</span>
+          <span className="ribbon-label">Throughput</span>
           <div className="ribbon-spark-row">
             <strong className="ribbon-val mono">
               {metrics?.ingressRps !== null && metrics !== null ? `${metrics.ingressRps.toFixed(1)}` : "–"}
@@ -124,22 +124,22 @@ export function OverviewPage({
               <Sparkline values={series.map((p) => p.ingressRps)} tone="info" height={22} />
             </div>
           </div>
-          <span className="ribbon-sub mono">INGRESS RATE</span>
+          <span className="ribbon-sub mono">Ingress rate</span>
         </div>
 
         <div className="ribbon-cell">
-          <span className="ribbon-label">MEAN LATENCY</span>
+          <span className="ribbon-label">Mean latency</span>
           <div className="ribbon-spark-row">
             <strong className="ribbon-val mono">{metrics ? ms(metrics.avgLatency) : "–"}</strong>
             <div className="ribbon-spark">
               <Sparkline values={series.map((p) => p.avgLatency)} tone={overall === "ok" ? "info" : "warn"} height={22} />
             </div>
           </div>
-          <span className="ribbon-sub mono">SERVICE AVG</span>
+          <span className="ribbon-sub mono">Service avg</span>
         </div>
 
         <div className={`ribbon-cell accent-${metrics && (metrics.errorRatio ?? 0) > 0.05 ? "bad" : "neutral"}`}>
-          <span className="ribbon-label">ERROR RATIO</span>
+          <span className="ribbon-label">Error ratio</span>
           <strong className={`ribbon-val mono${metrics && (metrics.errorRatio ?? 0) > 0.05 ? " tone-bad" : ""}`}>
             {metrics?.errorRatio !== null && metrics !== null ? pct(metrics.errorRatio) : "–"}
           </strong>
@@ -149,7 +149,7 @@ export function OverviewPage({
         </div>
 
         <div className="ribbon-cell">
-          <span className="ribbon-label">AUTONOMY</span>
+          <span className="ribbon-label">Autonomy</span>
           <strong className="ribbon-val mono">
             {trustSummary ? `${trustSummary.autonomous}/${trustSummary.eligible}` : "–"}
           </strong>

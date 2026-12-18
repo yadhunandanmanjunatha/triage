@@ -147,7 +147,7 @@ export function SettingsPage() {
       </Card>
 
       <p className="muted small" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        <Settings size={13} aria-hidden="true" /> Backend settings (<code>AUTONOMY</code>, <code>TRUST_THRESHOLD</code>, <code>LLM_PROVIDER</code>) are configured via environment variables in <code>docker-compose.yml</code> / <code>.env</code>.
+        <Settings size={13} aria-hidden="true" /> Backend settings (<code>Autonomy</code>, <code>TRUST_THRESHOLD</code>, <code>LLM_PROVIDER</code>) are configured via environment variables in <code>docker-compose.yml</code> / <code>.env</code>.
       </p>
     </div>
   );

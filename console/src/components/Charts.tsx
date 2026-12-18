@@ -16,13 +16,13 @@ import type { NodeHealth, SeriesPoint } from "../api";
 import { clock } from "../api";
 import { Card, EmptyState } from "./ui";
 
-const PALETTE = ["#245691", "#2c7048", "#966800", "#b22e26", "#726b61", "#2f7f7a", "#c4621e"];
+const PALETTE = ["#1a73e8", "#188038", "#b06000", "#d93025", "#5f6368", "#12b5cb", "#e8710a"];
 
 const TOOLTIP_STYLE = {
-  background: "#fbf9f4",
-  border: "1px solid rgba(40,34,26,0.2)",
+  background: "#ffffff",
+  border: "1px solid rgba(60,64,67,0.2)",
   borderRadius: 3,
-  color: "#1e1d1b",
+  color: "#202124",
   fontSize: 12,
   fontFamily: "var(--mono)",
 };
@@ -134,9 +134,9 @@ export function MetricsCharts({ nodes, series }: Props) {
         <div className="chart-box">
           <ResponsiveContainer width="100%" height={240}>
             <LineChart data={latencyRows} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(40,34,26,0.12)" vertical={false} />
-              <XAxis dataKey="time" minTickGap={32} tick={{ fill: "#726b61", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: "#726b61", fontSize: 11 }} axisLine={false} tickLine={false} unit=" ms" width={58} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(60,64,67,0.12)" vertical={false} />
+              <XAxis dataKey="time" minTickGap={32} tick={{ fill: "#5f6368", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: "#5f6368", fontSize: 11 }} axisLine={false} tickLine={false} unit=" ms" width={58} />
               <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`${v} ms`]} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {visible.map((name) => (
@@ -162,9 +162,9 @@ export function MetricsCharts({ nodes, series }: Props) {
           <div className="chart-box">
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={rpsRows} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(40,34,26,0.12)" vertical={false} />
-                <XAxis dataKey="time" minTickGap={36} tick={{ fill: "#726b61", fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: "#726b61", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(60,64,67,0.12)" vertical={false} />
+                <XAxis dataKey="time" minTickGap={36} tick={{ fill: "#5f6368", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "#5f6368", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`${v} req/s`]} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 {visible.map((name) => (
@@ -190,9 +190,9 @@ export function MetricsCharts({ nodes, series }: Props) {
           <div className="chart-box">
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={errorRows} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(40,34,26,0.12)" vertical={false} />
-                <XAxis dataKey="time" minTickGap={36} tick={{ fill: "#726b61", fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: "#726b61", fontSize: 11 }} axisLine={false} tickLine={false} unit="%" width={44} domain={[0, "auto"]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(60,64,67,0.12)" vertical={false} />
+                <XAxis dataKey="time" minTickGap={36} tick={{ fill: "#5f6368", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "#5f6368", fontSize: 11 }} axisLine={false} tickLine={false} unit="%" width={44} domain={[0, "auto"]} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`${v}%`]} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 {visible.map((name) => (

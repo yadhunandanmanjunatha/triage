@@ -64,7 +64,7 @@ export function Topbar({ title, onMenu }: { title: string; onMenu: () => void })
           </a>
         ) : s && !s.baselines_ready ? (
           <span className="hud-cell hud-cell-warn" title="Detector is calibrating normal baselines">
-            <span className="mono">CALIBRATING</span>
+            <span className="mono">Calibrating</span>
           </span>
         ) : null}
 

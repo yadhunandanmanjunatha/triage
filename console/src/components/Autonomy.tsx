@@ -70,16 +70,16 @@ function ConfidenceBoundaryGauge({
   const raw = rawRate !== null ? Math.max(lcb, Math.min(1, rawRate)) : lcb;
   const gate = Math.max(0, Math.min(1, threshold));
   const color =
-    level === "autonomous" ? "#2c7048" : level === "held" ? "#b22e26" : level === "locked" ? "#8a8378" : "#245691";
+    level === "autonomous" ? "#188038" : level === "held" ? "#d93025" : level === "locked" ? "#9aa0a6" : "#1a73e8";
 
   return (
     <div className="cbg" role="img" aria-label={`Wilson lower bound ${Math.round(lcb * 100)}%, threshold ${Math.round(gate * 100)}%`}>
       <svg viewBox="0 0 260 36" className="cbg-svg" preserveAspectRatio="none">
         {/* Track */}
-        <rect x="0" y="12" width="260" height="10" fill="rgba(40,34,26,0.1)" rx="1" />
+        <rect x="0" y="12" width="260" height="10" fill="rgba(60,64,67,0.1)" rx="1" />
         {/* Scale ticks */}
         {[0.25, 0.5, 0.75].map((t) => (
-          <line key={t} x1={t * 260} y1="10" x2={t * 260} y2="24" stroke="rgba(40,34,26,0.18)" strokeWidth="1" />
+          <line key={t} x1={t * 260} y1="10" x2={t * 260} y2="24" stroke="rgba(60,64,67,0.18)" strokeWidth="1" />
         ))}
         {/* Confidence margin (LCB -> raw observed rate) */}
         {raw > lcb && (
@@ -89,11 +89,11 @@ function ConfidenceBoundaryGauge({
         <rect x="0" y="12" width={lcb * 260} height="10" fill={color} />
         {/* Raw rate tick */}
         {rawRate !== null && (
-          <line x1={raw * 260} y1="9" x2={raw * 260} y2="25" stroke="#1e1d1b" strokeWidth="1.5" strokeOpacity="0.7" />
+          <line x1={raw * 260} y1="9" x2={raw * 260} y2="25" stroke="#202124" strokeWidth="1.5" strokeOpacity="0.7" />
         )}
         {/* Promotion threshold gate */}
-        <line x1={gate * 260} y1="4" x2={gate * 260} y2="30" stroke="#b36b00" strokeWidth="1.6" strokeDasharray="3 2" />
-        <text x={Math.min(256, gate * 260 + 4)} y="9" fill="#b36b00" fontSize="8.5" fontFamily="var(--mono)">
+        <line x1={gate * 260} y1="4" x2={gate * 260} y2="30" stroke="#e37400" strokeWidth="1.6" strokeDasharray="3 2" />
+        <text x={Math.min(256, gate * 260 + 4)} y="9" fill="#e37400" fontSize="8.5" fontFamily="var(--mono)">
           GATE {Math.round(gate * 100)}%
         </text>
       </svg>
@@ -298,7 +298,7 @@ export function TrustPanel({ onChanged }: { refreshKey?: number; onChanged: () =
 
                 <div className="trust-metrics">
                   <div className="trust-metric">
-                    <span className="muted small mono">WILSON CONFIDENCE BOUNDARY</span>
+                    <span className="muted small mono">Wilson confidence boundary</span>
                     <ConfidenceBoundaryGauge
                       lowerBound={c.lower_bound}
                       rawRate={c.rate}
@@ -590,22 +590,22 @@ export function DrillPanel({
             <div className="chart-box chart-box-sm">
               <ResponsiveContainer width="100%" height={210}>
                 <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(40,34,26,0.12)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: "#726b61", fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: "#726b61", fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(60,64,67,0.12)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fill: "#5f6368", fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fill: "#5f6368", fontSize: 12 }} axisLine={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{
-                      background: "#fbf9f4",
-                      border: "1px solid rgba(40,34,26,0.2)",
+                      background: "#ffffff",
+                      border: "1px solid rgba(60,64,67,0.2)",
                       borderRadius: 10,
-                      color: "#1e1d1b",
+                      color: "#202124",
                       fontSize: 12,
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="Passed" fill="#2c7048" radius={[2, 2, 0, 0]} />
-                  <Bar dataKey="Failed" fill="#b22e26" radius={[2, 2, 0, 0]} />
-                  <Bar dataKey="Autonomous" fill="#245691" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="Passed" fill="#188038" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="Failed" fill="#d93025" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="Autonomous" fill="#1a73e8" radius={[2, 2, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

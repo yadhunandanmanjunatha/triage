@@ -164,8 +164,8 @@ export function ServiceMap({ nodes, edges, topology, root, impact = [], selected
         const onPath = incident && involved.has(s) && involved.has(t);
         const speed = Math.min(0.65, Math.max(0.16, 0.14 + Math.log1p(e.rps) * 0.12)) * (bad ? 1.35 : 1);
         const count = Math.min(5, Math.max(1, Math.round(Math.log1p(e.rps) * 1.4)));
-        const color = bad ? "#b22e26" : onPath ? "#b36b00" : "#245691";
-        const glow = bad ? "rgba(178,46,38,0.55)" : onPath ? "rgba(179,107,0,0.45)" : "rgba(36,86,145,0.45)";
+        const color = bad ? "#d93025" : onPath ? "#e37400" : "#1a73e8";
+        const glow = bad ? "rgba(217,48,37,0.55)" : onPath ? "rgba(227,116,0,0.45)" : "rgba(26,115,232,0.45)";
         return { cubic: edgeCubic(a, b), speed, count, color, glow, bad };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
@@ -229,7 +229,7 @@ export function ServiceMap({ nodes, edges, topology, root, impact = [], selected
         const wave = (elapsed * 0.65) % 1;
         const rx = NW / 2 + 12 + wave * 42;
         const ry = NH / 2 + 10 + wave * 30;
-        ctx.strokeStyle = `rgba(178, 46, 38, ${(1 - wave) * 0.42})`;
+        ctx.strokeStyle = `rgba(217, 48, 37, ${(1 - wave) * 0.42})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.roundRect(spec.rootPos.x - rx, spec.rootPos.y - ry, rx * 2, ry * 2, 8);
@@ -433,11 +433,11 @@ export function ServiceMap({ nodes, edges, topology, root, impact = [], selected
                   <dd>{tipNode.kind === "datastore" ? "–" : tipNode.rps.toFixed(1)}</dd>
                 </div>
                 <div>
-                  <dt>ERRORS</dt>
+                  <dt>Errors</dt>
                   <dd>{pct(tipNode.error_ratio)}</dd>
                 </div>
                 <div>
-                  <dt>LATENCY</dt>
+                  <dt>Latency</dt>
                   <dd>{ms(tipNode.latency_ms)}</dd>
                 </div>
               </dl>
@@ -454,13 +454,13 @@ export function ServiceMap({ nodes, edges, topology, root, impact = [], selected
       </div>
 
       <ul className="topo-legend mono" aria-label="Network legend">
-        <li><span className="lg-swatch s-ok" />HEALTHY</li>
-        <li><span className="lg-swatch s-degraded" />DEGRADED</li>
-        <li><span className="lg-swatch s-down" />OFFLINE</li>
-        <li><span className="lg-ring" />ROOT CAUSE</li>
-        <li><span className="lg-swatch s-impacted" />IMPACTED</li>
-        <li><span className="lg-line l-ok" />ACTIVE FLOW</li>
-        <li><span className="lg-line l-bad" />FAULT PATH</li>
+        <li><span className="lg-swatch s-ok" />Healthy</li>
+        <li><span className="lg-swatch s-degraded" />Degraded</li>
+        <li><span className="lg-swatch s-down" />Offline</li>
+        <li><span className="lg-ring" />Root cause</li>
+        <li><span className="lg-swatch s-impacted" />Impacted</li>
+        <li><span className="lg-line l-ok" />Active flow</li>
+        <li><span className="lg-line l-bad" />Fault path</li>
         <li><span className="lg-line l-idle" />IDLE</li>
       </ul>
     </div>

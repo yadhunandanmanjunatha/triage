@@ -15,11 +15,11 @@ function ConfidenceArc({ value }: { value: number }) {
   return (
     <div className="conf-gauge" aria-label={`Diagnosis confidence ${Math.round(v * 100)}%`}>
       <svg viewBox="0 0 100 58" width="128" height="74">
-        <path d="M 8 50 A 42 42 0 0 1 92 50" fill="none" stroke="rgba(40,34,26,0.16)" strokeWidth="6" strokeLinecap="butt" />
+        <path d="M 8 50 A 42 42 0 0 1 92 50" fill="none" stroke="rgba(60,64,67,0.16)" strokeWidth="6" strokeLinecap="butt" />
         <path
           d="M 8 50 A 42 42 0 0 1 92 50"
           fill="none"
-          stroke={v >= 0.8 ? "#245691" : v >= 0.6 ? "#b36b00" : "#b22e26"}
+          stroke={v >= 0.8 ? "#1a73e8" : v >= 0.6 ? "#e37400" : "#d93025"}
           strokeWidth="6"
           strokeDasharray={circ}
           strokeDashoffset={offset}
@@ -134,11 +134,11 @@ export function InvestigationPage({
                 <ConfidenceArc value={d?.confidence ?? inc.confidence ?? 0} />
                 <div className="inv-brief-meta">
                   <div className="inv-kv">
-                    <span className="hud-k">ISOLATED ROOT CAUSE</span>
+                    <span className="hud-k">Isolated root cause</span>
                     <strong className="inv-root mono">{d?.root ?? inc.root ?? "EVALUATING…"}</strong>
                   </div>
                   <div className="inv-kv">
-                    <span className="hud-k">HYPOTHESIS CLASS</span>
+                    <span className="hud-k">Hypothesis class</span>
                     <strong>{d ? HYPOTHESIS_LABEL[d.hypothesis] ?? humanize(d.hypothesis) : "Pending"}</strong>
                   </div>
                   <div className="inv-kv">
