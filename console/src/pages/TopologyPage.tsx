@@ -27,7 +27,7 @@ export function TopologyPage({ initialNode }: { initialNode: string | null }) {
   return (
     <div className={`topology-layout${node ? " has-inspector" : ""}`}>
       <Card
-        title="Interactive service dependency topology"
+        title="Service dependency map"
         subtitle="Click any node to inspect live metrics, anomaly findings, and dependency call paths."
         icon={<Network size={18} />}
       >

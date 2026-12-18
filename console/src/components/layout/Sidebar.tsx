@@ -26,16 +26,16 @@ import { useData } from "../../context/data";
 type Item = { route: Route; label: string; code: string; icon: LucideIcon; group: string };
 
 export const NAV: Item[] = [
-  { route: "overview", label: "Command Centre", code: "01", icon: Radar, group: "Operations" },
-  { route: "topology", label: "Service Network", code: "02", icon: Network, group: "Operations" },
-  { route: "metrics", label: "Live Telemetry", code: "03", icon: BarChart3, group: "Operations" },
-  { route: "incidents", label: "Incident Operations", code: "04", icon: Siren, group: "Response" },
-  { route: "investigation", label: "AI Investigation", code: "05", icon: Cpu, group: "Response" },
-  { route: "remediation", label: "Autonomous Control", code: "06", icon: ShieldCheck, group: "Response" },
-  { route: "chaos", label: "Chaos Operations", code: "07", icon: Flame, group: "Simulation" },
-  { route: "drills", label: "Fire Drills", code: "08", icon: FlameKindling, group: "Simulation" },
-  { route: "history", label: "Historical Intelligence", code: "09", icon: History, group: "Archive" },
-  { route: "audit", label: "Audit Records", code: "10", icon: ScrollText, group: "Archive" },
+  { route: "overview", label: "Overview", code: "01", icon: Radar, group: "Watch" },
+  { route: "topology", label: "Service map", code: "02", icon: Network, group: "Watch" },
+  { route: "metrics", label: "Metrics", code: "03", icon: BarChart3, group: "Watch" },
+  { route: "incidents", label: "Incidents", code: "04", icon: Siren, group: "Response" },
+  { route: "investigation", label: "Investigation", code: "05", icon: Cpu, group: "Response" },
+  { route: "remediation", label: "Autonomy", code: "06", icon: ShieldCheck, group: "Response" },
+  { route: "chaos", label: "Break things", code: "07", icon: Flame, group: "Practice" },
+  { route: "drills", label: "Fire drills", code: "08", icon: FlameKindling, group: "Practice" },
+  { route: "history", label: "History", code: "09", icon: History, group: "Records" },
+  { route: "audit", label: "Audit log", code: "10", icon: ScrollText, group: "Records" },
 ];
 
 export function Sidebar({ route, mobileOpen, onCloseMobile }: { route: Route; mobileOpen: boolean; onCloseMobile: () => void }) {
@@ -59,13 +59,13 @@ export function Sidebar({ route, mobileOpen, onCloseMobile }: { route: Route; mo
       <div className={`drawer-scrim${mobileOpen ? " show" : ""}`} onClick={onCloseMobile} aria-hidden="true" />
       <aside className={`sidebar${collapsed ? " collapsed" : ""}${mobileOpen ? " open" : ""}`} aria-label="Primary navigation">
         <div className="sidebar-brand">
-          <a className="brand" href={href("overview")} onClick={onCloseMobile} aria-label="TRIAGE Command Centre">
+          <a className="brand" href={href("overview")} onClick={onCloseMobile} aria-label="Triage overview">
             <span className="brand-mark" aria-hidden="true">
               <Activity size={16} strokeWidth={2.4} />
             </span>
             <span className="brand-text">
-              <strong>TRIAGE</strong>
-              <small className="mono">OPS COMMAND</small>
+              <strong>Triage</strong>
+              <small>incident console</small>
             </span>
           </a>
           <button className="icon-btn drawer-close" onClick={onCloseMobile} aria-label="Close navigation">
@@ -124,7 +124,7 @@ export function Sidebar({ route, mobileOpen, onCloseMobile }: { route: Route; mo
             title={collapsed ? "Settings" : undefined}
           >
             <Settings size={16} strokeWidth={1.9} aria-hidden="true" />
-            <span className="nav-label">System Settings</span>
+            <span className="nav-label">Settings</span>
           </a>
           <button
             className="nav-item collapse-btn"
@@ -133,7 +133,7 @@ export function Sidebar({ route, mobileOpen, onCloseMobile }: { route: Route; mo
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
-            <span className="nav-label">Collapse Rail</span>
+            <span className="nav-label">Collapse menu</span>
           </button>
         </div>
       </aside>

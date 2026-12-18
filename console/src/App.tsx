@@ -3,7 +3,6 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { AlertTriangle, BarChart3, Copy, Download, FileText, History, RefreshCw, ScrollText } from "lucide-react";
 import { api, errorText } from "./api";
 import { DrillPanel, TrustPanel } from "./components/Autonomy";
-import { BootSequence } from "./components/BootSequence";
 import { ChaosPanel } from "./components/ChaosPanel";
 import { MetricsCharts } from "./components/Charts";
 import { ConfirmProvider, Modal, ToastProvider, useToast } from "./components/feedback";
@@ -58,13 +57,11 @@ function Shell() {
   };
 
   const currentNav = NAV.find((n) => n.route === route);
-  const title = route === "settings" ? "System Settings" : currentNav?.label ?? "Command Centre";
+  const title = route === "settings" ? "Settings" : currentNav?.label ?? "Overview";
   const parsedParamId = param && /^\d+$/.test(param) ? Number(param) : null;
 
   return (
     <MotionConfig reducedMotion={prefs.reduceMotion ? "always" : "user"}>
-      <BootSequence />
-      <div className="ambient-grain" aria-hidden="true" />
       <div className="app-shell">
         <a href="#main-content" className="skip-link">
           Skip to content
@@ -140,7 +137,7 @@ function Shell() {
 
               {route === "history" && (
                 <Card
-                  title="Historical Intelligence"
+                  title="Incident history"
                   subtitle="Select any incident ID to open its full operational investigation."
                   icon={<History size={16} />}
                 >
@@ -155,7 +152,7 @@ function Shell() {
               {route === "audit" && (
                 <Card
                   title="Audit Records"
-                  subtitle="Immutable operational ledger of every executed, autonomous, blocked, failed, and declined action."
+                  subtitle="Permanent record of every executed, autonomous, blocked, failed, and declined action."
                   icon={<ScrollText size={16} />}
                 >
                   <AuditLog refreshKey={version} />

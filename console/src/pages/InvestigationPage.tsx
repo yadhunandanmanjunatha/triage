@@ -15,11 +15,11 @@ function ConfidenceArc({ value }: { value: number }) {
   return (
     <div className="conf-gauge" aria-label={`Diagnosis confidence ${Math.round(v * 100)}%`}>
       <svg viewBox="0 0 100 58" width="128" height="74">
-        <path d="M 8 50 A 42 42 0 0 1 92 50" fill="none" stroke="rgba(148,163,184,0.16)" strokeWidth="6" strokeLinecap="butt" />
+        <path d="M 8 50 A 42 42 0 0 1 92 50" fill="none" stroke="rgba(40,34,26,0.16)" strokeWidth="6" strokeLinecap="butt" />
         <path
           d="M 8 50 A 42 42 0 0 1 92 50"
           fill="none"
-          stroke={v >= 0.8 ? "#38bdf8" : v >= 0.6 ? "#f59e0b" : "#ef4444"}
+          stroke={v >= 0.8 ? "#245691" : v >= 0.6 ? "#b36b00" : "#b22e26"}
           strokeWidth="6"
           strokeDasharray={circ}
           strokeDashoffset={offset}
@@ -71,7 +71,7 @@ export function InvestigationPage({
       {/* Selector ribbon */}
       {recent.data && recent.data.items.length > 0 && (
         <div className="toolbar">
-          <div className="chip-picker" role="group" aria-label="Select incident for AI investigation">
+          <div className="chip-picker" role="group" aria-label="Select incident to investigate">
             {recent.data.items.slice(0, 8).map((item) => (
               <button
                 key={item.id}
@@ -97,7 +97,7 @@ export function InvestigationPage({
       )}
 
       {shownId === null ? (
-        <Card title="AI Root-Cause Investigation" icon={<Cpu size={16} />} className="hud-frame">
+        <Card title="Root-cause investigation" icon={<Cpu size={16} />} className="hud-frame">
           <EmptyState icon={<CheckCircle2 size={22} />} title="No incidents available to analyze">
             Once an anomaly is detected, TRIAGE displays the full causal ranking, metric baseline deviations, and explanation synthesis here.
           </EmptyState>

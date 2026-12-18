@@ -161,7 +161,7 @@ export function OverviewPage({
         </div>
       </motion.section>
 
-      {/* Primary Asymmetric Command Stage: Real-Time Service Network + Incident Operations */}
+      {/* Primary Asymmetric Command Stage: Live service map + Incident Operations */}
       <div className="command-stage">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -169,7 +169,7 @@ export function OverviewPage({
           transition={{ duration: 0.32, delay: 0.04, ease: EASE }}
         >
           <Card
-            title="Real-Time Service Network"
+            title="Live service map"
             subtitle="Live call graph learned from traffic. Click any node for immediate telemetry."
             icon={<Network size={16} />}
             className="hud-frame"
@@ -237,7 +237,7 @@ export function OverviewPage({
             />
           ) : (
             <Card
-              title="Incident Operations"
+              title="Incidents"
               subtitle="Continuous anomaly monitoring active."
               icon={<Siren size={16} />}
               className="hud-frame"
@@ -259,7 +259,7 @@ export function OverviewPage({
           {latestIncident && (
             <div className="quick-ops-bar">
               <button className="btn btn-ghost btn-sm" onClick={() => onNavigate("investigation", latestIncident.id)}>
-                <Cpu size={14} aria-hidden="true" /> Open AI Investigation
+                <Cpu size={14} aria-hidden="true" /> Open investigation
               </button>
               <button className="btn btn-ghost btn-sm" onClick={() => onNavigate("chaos")}>
                 <Flame size={14} aria-hidden="true" /> Chaos Operations

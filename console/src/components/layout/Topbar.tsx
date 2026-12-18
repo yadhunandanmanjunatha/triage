@@ -36,8 +36,8 @@ export function Topbar({ title, onMenu }: { title: string; onMenu: () => void })
           <Menu size={19} />
         </button>
         <div className="page-title">
-          <span className="crumb mono">TRIAGE</span>
-          <span className="crumb-sep" aria-hidden="true">//</span>
+          <span className="crumb">Triage</span>
+          <span className="crumb-sep" aria-hidden="true">/</span>
           <h1>{title}</h1>
         </div>
       </div>
@@ -85,7 +85,7 @@ export function Topbar({ title, onMenu }: { title: string; onMenu: () => void })
           <span className="mono">{dateStr} {timeStr}</span>
         </span>
 
-        <a className="hud-cell hide-lg" href={href("settings")} title="Audit operator identity (edit in System Settings)">
+        <a className="hud-cell hide-lg" href={href("settings")} title="Audit operator identity (edit in Settings)">
           <span className="hud-k">OP</span>
           <span className="mono">{actor}</span>
         </a>

@@ -5,7 +5,7 @@ import { ms, pct } from "../api";
 import { NODE_LABEL } from "./ui";
 
 /*
- * Real-Time Service Network — Tactical SVG + Canvas Particle Engine
+ * Live service map — Tactical SVG + Canvas Particle Engine
  *
  * Layout is computed purely from the live dependency topology learned by the
  * backend agent. A synchronized HTML5 <canvas> renders moving telemetry packets
@@ -164,8 +164,8 @@ export function ServiceMap({ nodes, edges, topology, root, impact = [], selected
         const onPath = incident && involved.has(s) && involved.has(t);
         const speed = Math.min(0.65, Math.max(0.16, 0.14 + Math.log1p(e.rps) * 0.12)) * (bad ? 1.35 : 1);
         const count = Math.min(5, Math.max(1, Math.round(Math.log1p(e.rps) * 1.4)));
-        const color = bad ? "#ef4444" : onPath ? "#f59e0b" : "#38bdf8";
-        const glow = bad ? "rgba(239,68,68,0.55)" : onPath ? "rgba(245,158,11,0.45)" : "rgba(56,189,248,0.45)";
+        const color = bad ? "#b22e26" : onPath ? "#b36b00" : "#245691";
+        const glow = bad ? "rgba(178,46,38,0.55)" : onPath ? "rgba(179,107,0,0.45)" : "rgba(36,86,145,0.45)";
         return { cubic: edgeCubic(a, b), speed, count, color, glow, bad };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
@@ -176,9 +176,8 @@ export function ServiceMap({ nodes, edges, topology, root, impact = [], selected
     const canvas = canvasRef.current;
     const svg = svgRef.current;
     if (!canvas || !svg) return;
-    const reduced =
-      document.documentElement.hasAttribute("data-reduce-motion") ||
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // Plain, static diagram: no particle animation (edge colours already show health).
+    const reduced = true;
     if (reduced) {
       const ctx = canvas.getContext("2d");
       ctx?.clearRect(0, 0, canvas.width, canvas.height);
@@ -230,7 +229,7 @@ export function ServiceMap({ nodes, edges, topology, root, impact = [], selected
         const wave = (elapsed * 0.65) % 1;
         const rx = NW / 2 + 12 + wave * 42;
         const ry = NH / 2 + 10 + wave * 30;
-        ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - wave) * 0.42})`;
+        ctx.strokeStyle = `rgba(178, 46, 38, ${(1 - wave) * 0.42})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.roundRect(spec.rootPos.x - rx, spec.rootPos.y - ry, rx * 2, ry * 2, 8);

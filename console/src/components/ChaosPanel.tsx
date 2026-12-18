@@ -78,7 +78,7 @@ export function ChaosPanel({ onChanged, compact = false }: { onChanged: () => vo
 
   return (
     <Card
-      title="Chaos Simulation Deck"
+      title="Break things on purpose"
       subtitle="Controlled fault injection against the live microservices network. The diagnosis engine observes metrics only."
       icon={<Flame size={16} />}
       className="hud-frame"
