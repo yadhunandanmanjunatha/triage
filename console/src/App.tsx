@@ -1,134 +1,207 @@
-import { useEffect, useState } from "react";
-import { api } from "./api";
-import { usePoll } from "./usePoll";
+import { useCallback, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AlertTriangle, BarChart3, Copy, Download, FileText, History, RefreshCw, ScrollText } from "lucide-react";
+import { api, errorText } from "./api";
 import { DrillPanel, TrustPanel } from "./components/Autonomy";
+import { BootSequence } from "./components/BootSequence";
 import { ChaosPanel } from "./components/ChaosPanel";
-import { IncidentPanel } from "./components/IncidentPanel";
-import { ServiceMap } from "./components/ServiceMap";
+import { MetricsCharts } from "./components/Charts";
+import { ConfirmProvider, Modal, ToastProvider, useToast } from "./components/feedback";
+import { NAV, Sidebar } from "./components/layout/Sidebar";
+import { Topbar } from "./components/layout/Topbar";
 import { AuditLog, IncidentHistory, ServicesTable } from "./components/Tables";
+import { Card, SkeletonRows } from "./components/ui";
+import { DataProvider, useData } from "./context/data";
+import { useHashRoute } from "./lib/router";
+import { IncidentsPage } from "./pages/IncidentsPage";
+import { InvestigationPage } from "./pages/InvestigationPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { TopologyPage } from "./pages/TopologyPage";
 
-export function App() {
-  const status = usePoll(api.status, 1500);
-  const chaos = usePoll(api.chaos, 10000);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [report, setReport] = useState<{ id: number; text: string } | null>(null);
+function Shell() {
+  const { route, param, navigate } = useHashRoute();
+  const { status, chaos, version, invalidate, prefs } = useData();
+  const toast = useToast();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [report, setReport] = useState<{ id: number; text: string; loading: boolean } | null>(null);
 
-  const openId = status.data?.open_incident_id ?? null;
-  // Follow a live incident automatically; otherwise show what the user picked, or the latest one.
-  const latest = usePoll(() => api.incidents(1, 0), 3000, [refreshKey]);
-  const shownId = openId ?? selected ?? latest.data?.items[0]?.id ?? null;
-  const incident = usePoll(
-    () => (shownId === null ? Promise.resolve(null) : api.incident(shownId)),
-    1500,
-    [shownId, refreshKey],
-  );
-
-  useEffect(() => {
-    if (openId !== null) setSelected(null);
-  }, [openId]);
-
-  const bump = () => setRefreshKey((k) => k + 1);
-  const openReport = async (id: number) => {
+  const openReport = useCallback(async (id: number) => {
+    setReport({ id, text: "", loading: true });
     try {
-      setReport({ id, text: await api.report(id) });
+      const text = await api.report(id);
+      setReport({ id, text, loading: false });
     } catch (e) {
-      setReport({ id, text: e instanceof Error ? e.message : String(e) });
+      setReport({ id, text: `Could not load report: ${errorText(e)}`, loading: false });
+    }
+  }, []);
+
+  const copyReport = async () => {
+    if (!report?.text) return;
+    try {
+      await navigator.clipboard.writeText(report.text);
+      toast("success", "Report copied to clipboard");
+    } catch {
+      toast("error", "Clipboard access unavailable");
     }
   };
 
-  const s = status.data;
-  const root = openId !== null ? incident.data?.diagnosis?.root ?? null : null;
-  const overall = !s ? "connecting" : s.nodes.some((n) => n.status !== "ok") ? "degraded" : "ok";
+  const downloadReport = () => {
+    if (!report?.text) return;
+    const blob = new Blob([report.text], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `triage-incident-${report.id}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const currentNav = NAV.find((n) => n.route === route);
+  const title = route === "settings" ? "System Settings" : currentNav?.label ?? "Command Centre";
+  const parsedParamId = param && /^\d+$/.test(param) ? Number(param) : null;
 
   return (
-    <>
-      <header className="topbar">
-        <div className="brand">
-          <span className="logo" aria-hidden="true">T</span>
-          <div>
-            <h1>Triage</h1>
-            <p className="small muted">Incident detection, root-cause analysis and guarded remediation</p>
-          </div>
-        </div>
-        <div className="badges">
-          <span className={`pill pill-overall-${overall}`}>
-            {overall === "ok" ? "All systems normal" : overall === "degraded" ? "Problem detected" : "Connecting…"}
-          </span>
-          {s && <span className="pill">{s.mode === "llm" ? "LLM explanations" : "Rules mode"}</span>}
-          {s && (
-            <span className="pill">
-              {s.autonomy === "earned" ? "Earned autonomy" : s.autonomy === "always" ? "Auto-fix always" : "Fixes need approval"}
-            </span>
-          )}
-          {s?.drill_id && <span className="pill pill-warn">Fire drill #{s.drill_id} running</span>}
-          {s && !s.baselines_ready && <span className="pill pill-warn">Learning normal behaviour…</span>}
-        </div>
-      </header>
+    <MotionConfig reducedMotion={prefs.reduceMotion ? "always" : "user"}>
+      <BootSequence />
+      <div className="ambient-grain" aria-hidden="true" />
+      <div className="app-shell">
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
 
-      {status.error && <p className="banner">Cannot reach the agent API: {status.error}</p>}
+        <Sidebar route={route} mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
-      <main className="grid">
-        <section className="card map-card">
-          <h2>Live service map</h2>
-          {s ? (
-            <ServiceMap nodes={s.nodes} edges={s.edges} topology={s.topology} root={root} />
-          ) : (
-            <p className="muted">Waiting for the first scrape…</p>
-          )}
-          <p className="muted small">Arrows show who calls whom, learned from live traffic. Red means that call path is failing or slow.</p>
-        </section>
+        <div className="app-main">
+          <Topbar title={title} onMenu={() => setMobileOpen(true)} />
 
-        <ChaosPanel onChanged={bump} />
-
-        <div className="wide">
-          {incident.data ? (
-            <IncidentPanel incident={incident.data} onChanged={bump} onOpenReport={openReport} />
-          ) : (
-            <section className="card">
-              <h2>No incidents</h2>
-              <p className="muted">The agent is watching. Inject a fault to see it detect, diagnose and fix a problem.</p>
-            </section>
-          )}
-        </div>
-
-        <section className="card wide">
-          <h2>Earned autonomy</h2>
-          <TrustPanel refreshKey={refreshKey} onChanged={bump} />
-        </section>
-
-        <section className="card wide">
-          <h2>Fire drills</h2>
-          <DrillPanel faults={chaos.data?.faults ?? []} refreshKey={refreshKey} onChanged={bump} />
-        </section>
-
-        <section className="card wide">
-          <h2>Components</h2>
-          {s && <ServicesTable nodes={s.nodes} series={s.series} />}
-        </section>
-
-        <section className="card wide">
-          <h2>Incident history</h2>
-          <IncidentHistory onSelect={setSelected} onOpenReport={openReport} refreshKey={refreshKey} />
-        </section>
-
-        <section className="card wide">
-          <h2>Audit log</h2>
-          <AuditLog refreshKey={refreshKey} />
-        </section>
-      </main>
-
-      {report && (
-        <div className="modal" role="dialog" aria-modal="true" aria-label={`Incident ${report.id} report`} onClick={() => setReport(null)}>
-          <div className="modal-body" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-head">
-              <h2>Incident #{report.id} report</h2>
-              <button onClick={() => setReport(null)}>Close</button>
+          {status.error && (
+            <div className="api-banner" role="alert">
+              <AlertTriangle size={15} aria-hidden="true" />
+              <span className="mono">
+                AGENT API LINK LOST — <strong>{status.error}</strong>
+              </span>
+              <button className="btn btn-ghost btn-xs" onClick={() => status.refresh()}>
+                <RefreshCw size={12} aria-hidden="true" /> RECONNECT
+              </button>
             </div>
-            <pre className="report">{report.text}</pre>
-          </div>
+          )}
+
+          <AnimatePresence mode="wait">
+            <motion.main
+              id="main-content"
+              className="page-body"
+              key={route}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {route === "overview" && <OverviewPage onNavigate={navigate} onOpenReport={openReport} />}
+
+              {route === "topology" && <TopologyPage initialNode={param} />}
+
+              {route === "incidents" && <IncidentsPage paramId={parsedParamId} onOpenReport={openReport} />}
+
+              {route === "investigation" && <InvestigationPage paramId={parsedParamId} onOpenReport={openReport} />}
+
+              {route === "remediation" && <TrustPanel refreshKey={version} onChanged={invalidate} />}
+
+              {route === "chaos" && <ChaosPanel onChanged={invalidate} />}
+
+              {route === "drills" && (
+                <DrillPanel faults={chaos.data?.faults ?? []} refreshKey={version} onChanged={invalidate} />
+              )}
+
+              {route === "metrics" && (
+                <div className="stack">
+                  {status.data ? (
+                    <>
+                      <MetricsCharts nodes={status.data.nodes} series={status.data.series} />
+                      <Card
+                        title="Service & Datastore Telemetry"
+                        subtitle="Select any row to open its full node inspector in Service Network."
+                        icon={<BarChart3 size={16} />}
+                      >
+                        <ServicesTable
+                          nodes={status.data.nodes}
+                          series={status.data.series}
+                          onSelectNode={(name) => navigate("topology", name)}
+                        />
+                      </Card>
+                    </>
+                  ) : (
+                    <Card title="Live Telemetry" icon={<BarChart3 size={16} />}>
+                      <SkeletonRows rows={6} h={24} />
+                    </Card>
+                  )}
+                </div>
+              )}
+
+              {route === "history" && (
+                <Card
+                  title="Historical Intelligence"
+                  subtitle="Select any incident ID to open its full operational investigation."
+                  icon={<History size={16} />}
+                >
+                  <IncidentHistory
+                    onSelect={(id) => navigate("incidents", id)}
+                    onOpenReport={openReport}
+                    refreshKey={version}
+                  />
+                </Card>
+              )}
+
+              {route === "audit" && (
+                <Card
+                  title="Audit Records"
+                  subtitle="Immutable operational ledger of every executed, autonomous, blocked, failed, and declined action."
+                  icon={<ScrollText size={16} />}
+                >
+                  <AuditLog refreshKey={version} />
+                </Card>
+              )}
+
+              {route === "settings" && <SettingsPage />}
+            </motion.main>
+          </AnimatePresence>
         </div>
-      )}
-    </>
+
+        <Modal
+          open={report !== null}
+          onClose={() => setReport(null)}
+          title={report ? `Incident #${report.id} Postmortem Report` : "Incident Report"}
+          icon={<FileText size={16} />}
+          size="lg"
+          footer={
+            <>
+              <button className="btn btn-ghost btn-sm" onClick={copyReport} disabled={!report?.text || report.loading}>
+                <Copy size={14} aria-hidden="true" /> Copy Markdown
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={downloadReport} disabled={!report?.text || report.loading}>
+                <Download size={14} aria-hidden="true" /> Download .md
+              </button>
+              <button className="btn btn-primary btn-sm" onClick={() => setReport(null)} data-autofocus>
+                Close
+              </button>
+            </>
+          }
+        >
+          {report?.loading ? <SkeletonRows rows={8} /> : <pre className="report-pre">{report?.text}</pre>}
+        </Modal>
+      </div>
+    </MotionConfig>
+  );
+}
+
+export function App() {
+  return (
+    <ToastProvider>
+      <ConfirmProvider>
+        <DataProvider>
+          <Shell />
+        </DataProvider>
+      </ConfirmProvider>
+    </ToastProvider>
   );
 }
